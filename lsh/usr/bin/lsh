@@ -62,12 +62,11 @@ process.stdin.on('data', function(data) {
       program.on('spawn', function() {
         process.removeAllListeners('SIGINT');
         process.on('SIGINT', function() {}); // set this so we don't repond to Control-C while child is running
+        process.stdin.pause();
       });
-      process.stdin.pause();
       program.on('error', function(err) {
         process.stderr.write(err + '\n');
         process.stdout.write(prompt);
-        process.stdin.resume();
        });
       program.on('exit', function(code) {
         if (code === null) {
