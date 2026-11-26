@@ -8,11 +8,21 @@ var prompt = '$ ';
 if (process.getuid() == 0) {
   prompt = '# ';
 }
+
+function handleSigint() {
+  process.stdout.write('\n' + prompt);
+}
+
+process.on('SIGINT', handleSigint);
+
 process.stdin.on('data', function(data) {
     var command = data.toString().split('\n')[0].split(' ');
     var prog = command[0];
     command.shift();
     if (prog == 'cd') {
+      if (!command[0]) 
+        {process.stdout.write(prompt);
+      } else {
       var pathToCheck = '';
       if (command[0].charAt(0) == '/') {
         pathToCheck = path.resolve(command[0]);
@@ -34,6 +44,7 @@ process.stdin.on('data', function(data) {
         }
         process.stdout.write(prompt);
       });
+      }
     }
     else if (prog == '') {
       process.stdout.write(prompt);
@@ -49,7 +60,8 @@ process.stdin.on('data', function(data) {
     else {
       var program = cp.spawn(prog, command, {env: process.env, cwd: cwd, stdio: 'inherit'});
       program.on('spawn', function() {
-        process.on('SIGINT', function() {}); // set this so we don't exit on control-C while child is running. Control-C still exits when no child is running.
+        process.removeAllListeners('SIGINT');
+        process.on('SIGINT', function() {}); // set this so we don't repond to Control-C while child is running
       });
       process.stdin.pause();
       program.on('error', function(err) {
@@ -58,7 +70,11 @@ process.stdin.on('data', function(data) {
         process.stdin.resume();
        });
       program.on('exit', function(code) {
+        if (code === null) {
+          process.stdout.write('\n'); // extra newline if exited due to signal
+        }
         process.removeAllListeners('SIGINT');
+        process.on('SIGINT', handleSigint);
         process.stdout.write(prompt);
         process.stdin.resume();
       });
