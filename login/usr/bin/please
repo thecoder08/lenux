@@ -7,6 +7,7 @@ if (process.argv.length < 3) {
     console.log('please [command]');
 }
 else {
+    process.on('SIGINT', function() {});
     process.stdout.write('Password: ');
     process.stdin.setRawMode(true);
     var password = '';

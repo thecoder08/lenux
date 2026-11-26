@@ -28,9 +28,7 @@ fs.readdir('/etc/init', function(err, data) {
           var progargs = filedata.toString().split('\n')[0].split(' ');
           var progname = progargs.shift();
           function startProgram(daemon) {
-            var program = cp.spawn(progname, progargs);
-            program.stdout.pipe(process.stdout);
-            program.stderr.pipe(process.stderr);
+            var program = cp.spawn(progname, progargs, {stdio: 'inherit', detached: true});
             program.on('close', function() {
               console.log('Restarting ' + daemon + '...');
               startProgram(daemon);
